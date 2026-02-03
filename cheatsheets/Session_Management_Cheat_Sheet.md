@@ -24,6 +24,52 @@ In order to keep the authenticated state and track the users progress within the
 
 With the goal of implementing secure session IDs, the generation of identifiers (IDs or tokens) must meet the following properties.
 
+Session identifiers must be rotated whenever a user's privilege level changes (for example, after login, role elevation, or multi-factor authentication verification).
+
+Risk
+
+If the session ID remains the same after authentication or privilege escalation, attackers who have obtained a pre-authentication session ID can perform session fixation attacks.
+
+- In a session fixation attack:
+
+- The attacker forces a victim to use a known session ID
+
+- The victim logs in
+
+- The attacker reuses the same session ID to hijack the authenticated session
+
+- Secure Implementation Guidelines
+
+- Generate a new session ID immediately after:
+
+- Successful login
+
+Role/permission changes
+
+- MFA verification
+
+- Invalidate the old session ID on the server
+
+- Ensure session rotation happens server-side and cannot be bypassed by the client
+
+Example (Conceptual Flow)
+
+- User visits site → temporary anonymous session created
+
+- User logs in successfully
+
+- Server destroys old session
+
+- Server creates new authenticated session ID
+
+- New session ID is sent via secure cookie
+
+- Additional Best Practices
+
+- Use the HttpOnly, Secure, and SameSite cookie attributes
+
+- Limit session lifetime with both idle timeout and absolute timeout
+
 ### Session ID Name Fingerprinting
 
 The name used by the session ID should not be extremely descriptive nor offer unnecessary details about the purpose and meaning of the ID.
@@ -287,6 +333,8 @@ When a session expires, the web application must take active actions to invalida
 For most session exchange mechanisms, client side actions to invalidate the session ID are based on clearing out the token value. For example, to invalidate a cookie it is recommended to provide an empty (or invalid) value for the session ID, and set the `Expires` (or `Max-Age`) attribute to a date from the past (in case a persistent cookie is being used): `Set-Cookie: id=; Expires=Friday, 17-May-03 18:45:00 GMT`
 
 In order to close and invalidate the session on the server side, it is mandatory for the web application to take active actions when the session expires, or the user actively logs out, by using the functions and methods offered by the session management mechanisms, such as `HttpSession.invalidate()` (J2EE), `Session.Abandon()` (ASP .NET) or `session_destroy()/unset()` (PHP).
+
+- Consider implementing re-authentication before performing sensitive actions (e.g., password change, payment, account recovery).
 
 ### Automatic Session Expiration
 
